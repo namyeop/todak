@@ -32,12 +32,26 @@
   will-change: transform;
 }
 
+/* 램프 코어 발광 — 중심에서 은은하게 빛나는 구. 상태는 강도 변수만 조절 */
 .orb {
-  width: 140px;
-  height: 140px;
+  width: 160px;
+  height: 160px;
   border-radius: 50%;
-  border: 1px solid rgba(200, 168, 130, 0.12);
-  background: var(--warm-glow);
+  --orb-core: 0.3;
+  --orb-border: 0.28;
+  --orb-halo: 0.06;
+  border: 1px solid rgba(200, 168, 130, var(--orb-border));
+  /* 중심은 밝은 크림 톤 — 램프의 발광 코어 */
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(232, 210, 178, var(--orb-core)) 0%,
+    rgba(212, 182, 146, calc(var(--orb-core) * 0.55)) 40%,
+    rgba(200, 168, 130, 0.02) 72%,
+    rgba(200, 168, 130, 0) 100%
+  );
+  box-shadow:
+    0 0 70px 16px rgba(200, 168, 130, var(--orb-halo)),
+    inset 0 0 34px rgba(200, 168, 130, 0.1);
   transition: border-color 1.2s cubic-bezier(0.4, 0, 0.2, 1),
               background 1.2s cubic-bezier(0.4, 0, 0.2, 1),
               box-shadow 1.2s cubic-bezier(0.4, 0, 0.2, 1),
@@ -45,32 +59,36 @@
   animation: fade-up 0.8s ease 0.15s both;
 }
 
-/* D6: 에이전트 대기 중 — 느린 호흡 */
+/* D6: 에이전트 대기 중 — 느린 호흡, 가장 어두운 상태 */
 .orbWaiting {
   composes: orb;
   animation: breathe 5s ease-in-out infinite, fade-up 0.8s ease 0.15s both;
-  border-color: rgba(200, 168, 130, 0.15);
+  --orb-core: 0.2;
+  --orb-border: 0.2;
+  --orb-halo: 0.04;
 }
 
 .orbListening {
   composes: orb;
   animation: breathe 4s ease-in-out infinite, fade-up 0.8s ease 0.15s both;
-  border-color: rgba(200, 168, 130, 0.2);
+  --orb-core: 0.32;
+  --orb-border: 0.34;
+  --orb-halo: 0.07;
 }
 
 .orbThinking {
   composes: orb;
   animation: breathe 2s ease-in-out infinite, fade-up 0.8s ease 0.15s both;
-  border-color: rgba(200, 168, 130, 0.25);
-  opacity: 0.7;
-  box-shadow: 0 0 40px 15px rgba(200, 168, 130, 0.03);
+  --orb-core: 0.26;
+  --orb-border: 0.36;
+  opacity: 0.85;
 }
 
 /* speaking 글로우는 래퍼에서 실제 음량에 따라 동적으로 렌더링 */
 .orbSpeaking {
   composes: orb;
-  border-color: rgba(200, 168, 130, 0.35);
-  background: rgba(200, 168, 130, 0.06);
+  --orb-core: 0.45;
+  --orb-border: 0.48;
 }
 
 .status {

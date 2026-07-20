@@ -35,8 +35,9 @@ body {
   margin: 0;
 }
 
+/* 저점 0.55 — 호흡 리듬은 유지하되 오브가 주기적으로 사라지지 않게 */
 @keyframes breathe {
-  0%, 100% { opacity: 0.3; transform: scale(1); }
+  0%, 100% { opacity: 0.55; transform: scale(1); }
   50% { opacity: 1; transform: scale(1.08); }
 }
 

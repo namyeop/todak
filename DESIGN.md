@@ -82,7 +82,7 @@
 
 ## Motion
 - **Approach:** Intentional — 모든 애니메이션은 호흡 리듬을 따름. 빠른 움직임 금지.
-- **Core animation:** `breathe` — 4~5초 주기, ease-in-out, opacity 0.3↔1, scale 1↔1.06~1.08
+- **Core animation:** `breathe` — 4~5초 주기, ease-in-out, opacity 0.55↔1, scale 1↔1.06~1.08 (저점 0.55 — 오브가 주기적으로 사라지지 않게)
 - **Easing:** enter(ease-out) exit(ease-in) move(ease-in-out)
 - **Duration:**
   - micro: 100ms (호버 피드백)
@@ -109,3 +109,4 @@
 | 2026-03-21 | Spacious density | Sleep context = fewer elements, more breathing room. Constraint worship: if you can only show 3 things, show 3. |
 | 2026-07-20 | Audio-reactive orb | 오브가 실제 음량(speaking=에이전트 TTS, listening=사용자 마이크)에 미세 반응. 음성이 흐르고 있음을 화면이 증명 — 보이스 퍼스트 정체성 강화. 사용자 승인. |
 | 2026-07-20 | Thinking 텍스트 필러 제거 | "음..", "어.." 화면 텍스트가 채팅 앱 인상을 줌. thinking은 오브 호흡(2s)으로만 표현, 화면 텍스트는 시스템 상태만. 사용자 승인. |
+| 2026-07-20 | Orb 가시성 — 램프 코어 발광 | 사용자 피드백 "오브가 잘 안 보임". 플랫 채움(α0.04)을 라디얼 발광 코어+헤일로+inset 글로우로 교체, 세션 오브 140→160px, breathe 저점 0.3→0.55. 코어 중심은 밝은 크림 톤(rgba(232,210,178) → rgba(212,182,146) → accent)으로 그라데이션 — 램프 발광 표현. 상태별 강도는 CSS 변수(--orb-core/border/halo)로 제어. 스크린샷 대조로 검증. 사용자 승인. |

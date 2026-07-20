@@ -33,8 +33,15 @@
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  border: 1px solid rgba(200, 168, 130, 0.2);
-  background: var(--warm-dim);
+  border: 1px solid rgba(200, 168, 130, 0.34);
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(232, 210, 178, 0.26) 0%,
+    rgba(212, 182, 146, 0.12) 40%,
+    rgba(200, 168, 130, 0.02) 72%,
+    rgba(200, 168, 130, 0) 100%
+  );
+  box-shadow: inset 0 0 24px rgba(200, 168, 130, 0.1);
   cursor: pointer;
   position: relative;
   animation: fade-up 1.2s ease 0.3s both;
@@ -126,13 +133,22 @@
   animation: fade-up 0.6s ease both;
 }
 
-/* D3: 세션 종료 페이드아웃 오브 */
+/* D3: 세션 종료 페이드아웃 오브 — 세션 오브와 같은 발광 언어 */
 .orbFadeOut {
-  width: 140px;
-  height: 140px;
+  width: 160px;
+  height: 160px;
   border-radius: 50%;
-  border: 1px solid rgba(200, 168, 130, 0.12);
-  background: var(--warm-glow);
+  border: 1px solid rgba(200, 168, 130, 0.28);
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(232, 210, 178, 0.3) 0%,
+    rgba(212, 182, 146, 0.17) 40%,
+    rgba(200, 168, 130, 0.02) 72%,
+    rgba(200, 168, 130, 0) 100%
+  );
+  box-shadow:
+    0 0 70px 16px rgba(200, 168, 130, 0.05),
+    inset 0 0 34px rgba(200, 168, 130, 0.1);
   animation: orb-fade-out 3s ease-in forwards;
 }
 
