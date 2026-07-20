@@ -2,163 +2,279 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   min-height: 100dvh;
   max-width: 720px;
   margin: 0 auto;
-  padding: 0 2rem;
+  padding: 2rem;
   position: relative;
 }
 
-.title {
-  font-size: 2rem;
-  font-weight: 300;
-  letter-spacing: 0.12em;
-  color: var(--fg);
-  margin-bottom: 1rem;
+.wordmark {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 4.5rem);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.32em;
+  color: var(--fg-mid);
+  animation: fade-up 0.8s ease both;
+}
+
+/* 결 — 랜딩·안내 화면 공통. 호흡은 .veil 내부, 중앙 정렬은 래퍼가 담당 */
+.veilWrap {
+  position: absolute;
+  left: 50%;
+  top: 17%;
+  transform: translateX(-50%);
   animation: fade-up 1.2s ease both;
 }
 
-/* D1: 첫 방문 안내 문구 */
-.subtitle {
-  font-size: 0.82rem;
-  font-weight: 300;
-  color: var(--fg-dim);
-  margin-bottom: 2.5rem;
-  letter-spacing: 0.04em;
+.veil {
+  width: 105px;
+  height: 235px;
+  border-radius: 68px;
+  background: linear-gradient(180deg, rgba(236, 233, 244, 0.3), rgba(185, 176, 214, 0.06));
+  filter: blur(16px);
+  animation: veil-breathe 7s ease-in-out infinite;
+}
+
+.veilDim {
+  composes: veil;
+  opacity: 0.55;
+  animation: none;
+}
+
+.veilFlicker {
+  composes: veil;
+  animation: veil-flicker 2.6s ease-in-out infinite;
+  filter: blur(20px);
+}
+
+.heroBlock {
+  position: absolute;
+  left: 2.5rem;
+  right: 2.5rem;
+  top: 54%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  text-align: center;
   animation: fade-up 1.2s ease 0.15s both;
 }
 
-.startButton {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  border: 1px solid rgba(200, 168, 130, 0.34);
-  background: radial-gradient(
-    circle at 50% 42%,
-    rgba(232, 210, 178, 0.26) 0%,
-    rgba(212, 182, 146, 0.12) 40%,
-    rgba(200, 168, 130, 0.02) 72%,
-    rgba(200, 168, 130, 0) 100%
-  );
-  box-shadow: inset 0 0 24px rgba(200, 168, 130, 0.1);
-  cursor: pointer;
-  position: relative;
-  animation: fade-up 1.2s ease 0.3s both;
-  transition: border-color 0.6s ease, opacity 0.6s ease;
+.hero {
+  font-family: var(--font-display);
+  font-size: 21px;
+  line-height: 1.65;
+  color: var(--fg);
+  text-wrap: pretty;
 }
 
-.startButton::after {
-  content: '';
+.sub {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--fg-mid);
+  text-wrap: pretty;
+}
+
+/* CTA 필 버튼 */
+.cta {
   position: absolute;
-  inset: -1px;
-  border-radius: 50%;
-  animation: pulse-soft 4s ease-in-out infinite;
+  left: 2rem;
+  right: 2rem;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 4rem);
+  height: 58px;
+  border-radius: 999px;
+  background: rgba(185, 176, 214, 0.1);
+  border: 1px solid rgba(185, 176, 214, 0.38);
+  color: #d6cfea;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  animation: fade-up 1.2s ease 0.3s both;
+  transition: background 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
 }
 
-.startButton:hover {
-  border-color: rgba(200, 168, 130, 0.5);
+.cta:hover {
+  background: rgba(185, 176, 214, 0.16);
 }
 
-.startButton:focus-visible {
+.cta:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(200, 168, 130, 0.4);
+  border-color: rgba(236, 233, 244, 0.7);
 }
 
-.startButton:active {
-  transform: scale(0.96);
-}
-
-.startButton:disabled {
+.cta:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
-/* D3: 종료 후 버튼 dim */
-.startButtonDim {
-  opacity: 0.3;
-  border-color: rgba(200, 168, 130, 0.1);
-}
-
-.startButtonDim::after {
-  animation: none;
-}
-
-.startLabel {
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 300;
-  color: var(--fg-dim);
-  margin-top: 1.5rem;
-  letter-spacing: 0.06em;
-  animation: fade-up 1.2s ease 0.5s both;
-}
-
-/* D2: 마이크 권한 거부 안내 */
-.micDenied {
-  max-width: 18rem;
-  margin-top: 1.5rem;
+.ctaNote {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 2.4rem);
+  left: 0;
+  right: 0;
   text-align: center;
-  animation: fade-up 0.8s ease both;
+  font-size: 11px;
+  color: var(--fg-low);
+  animation: fade-up 1.2s ease 0.4s both;
 }
 
-.micDenied p {
-  font-size: 0.82rem;
-  font-weight: 300;
-  line-height: 1.7;
-  color: var(--fg-dim);
+/* 텍스트 버튼 — 종료도 조용한 색 */
+.textLink {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 2.2rem);
+  left: 0;
+  right: 0;
+  background: none;
+  border: none;
+  font-size: 14px;
+  color: var(--fg-low);
+  cursor: pointer;
+  min-height: 44px;
+  transition: color 0.25s ease;
 }
 
-.micDenied p:first-child {
+.textLink:hover,
+.textLink:focus-visible {
+  color: var(--fg-mid);
+  outline: none;
+}
+
+/* H3 마이크 사전 안내 / H12 오류 공통 본문 */
+.noticeTitle {
+  position: absolute;
+  left: 2.5rem;
+  right: 2.5rem;
+  top: 44%;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.65;
   color: var(--fg);
-  margin-bottom: 0.5rem;
-}
-
-.ended {
-  max-width: 18rem;
-  margin-top: 0.9rem;
-  font-size: 0.82rem;
-  line-height: 1.7;
-  text-align: center;
-  color: var(--fg-dim);
+  text-wrap: pretty;
   animation: fade-up 0.8s ease both;
 }
 
-.error {
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-  color: #b07070;
-  margin-top: 1rem;
-  font-weight: 300;
-  animation: fade-up 0.6s ease both;
+.noticeBody {
+  position: absolute;
+  left: 2.75rem;
+  right: 2.75rem;
+  top: 57%;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--fg-mid);
+  text-wrap: pretty;
+  animation: fade-up 0.8s ease 0.1s both;
 }
 
-/* D3: 세션 종료 페이드아웃 오브 — 세션 오브와 같은 발광 언어 */
-.orbFadeOut {
-  width: 160px;
-  height: 160px;
-  border-radius: 50%;
-  border: 1px solid rgba(200, 168, 130, 0.28);
-  background: radial-gradient(
-    circle at 50% 42%,
-    rgba(232, 210, 178, 0.3) 0%,
-    rgba(212, 182, 146, 0.17) 40%,
-    rgba(200, 168, 130, 0.02) 72%,
-    rgba(200, 168, 130, 0) 100%
-  );
-  box-shadow:
-    0 0 70px 16px rgba(200, 168, 130, 0.05),
-    inset 0 0 34px rgba(200, 168, 130, 0.1);
-  animation: orb-fade-out 3s ease-in forwards;
+/* H12 아웃라인 CTA */
+.ctaOutline {
+  position: absolute;
+  left: 5rem;
+  right: 5rem;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 7rem);
+  height: 50px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: none;
+  color: var(--veil-400);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease;
 }
 
-@keyframes orb-fade-out {
-  0% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.95);
-  }
+.ctaOutline:hover,
+.ctaOutline:focus-visible {
+  border-color: var(--veil-400);
+  color: #d6cfea;
+  outline: none;
+}
+
+/* H4 연결 중 상태 텍스트 */
+.connectingStatus {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 60%;
+  text-align: center;
+  font-size: 14px;
+  color: var(--fg-mid);
+}
+
+.connectingHint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 65%;
+  text-align: center;
+  font-size: 12px;
+  color: var(--fg-low);
+}
+
+.veilConnecting {
+  composes: veil;
+  width: 100px;
+  height: 230px;
+  filter: blur(22px);
+  background: linear-gradient(180deg, rgba(236, 233, 244, 0.16), rgba(185, 176, 214, 0.03));
+  animation: veil-breathe 3.4s ease-in-out infinite;
+}
+
+/* H10 대화 종료 — 침전선 + 인사 */
+.sedimentLine {
+  position: absolute;
+  left: 26%;
+  right: 26%;
+  top: 29%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(236, 233, 244, 0.7), transparent);
+  filter: blur(0.5px);
+  animation: veil-breathe 9s ease-in-out infinite, fade-up 1.2s ease both;
+}
+
+.endTitle {
+  position: absolute;
+  left: 2.5rem;
+  right: 2.5rem;
+  top: 35%;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.7;
+  color: #d6d1e2;
+  animation: fade-up 1.2s ease 0.2s both;
+}
+
+.endNote {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 7.4rem);
+  text-align: center;
+  font-size: 13px;
+  color: var(--fg-mid);
+  animation: fade-up 1.2s ease 0.4s both;
+}
+
+/* 종료 전환 — 입자 침전의 축약 (1.2s) */
+.fadeOutVeil {
+  position: absolute;
+  left: 50%;
+  top: 17%;
+  transform: translateX(-50%);
+  width: 105px;
+  height: 235px;
+  border-radius: 68px;
+  background: linear-gradient(180deg, rgba(236, 233, 244, 0.2), rgba(185, 176, 214, 0.04));
+  filter: blur(17px);
+  animation: settle-fade 1.2s ease-in forwards;
+}
+
+@keyframes settle-fade {
+  0% { opacity: 1; transform: translateX(-50%) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(28px) scale(0.96); }
 }

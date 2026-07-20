@@ -2,134 +2,325 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   min-height: 100dvh;
   max-width: 720px;
   margin: 0 auto;
   padding: 2rem;
   position: relative;
+  overflow: hidden;
 }
 
 .time {
   position: absolute;
-  top: env(safe-area-inset-top, 0px);
-  padding-top: 2rem;
-  font-family: var(--font-sans);
-  font-size: 0.625rem;
-  font-weight: 300;
-  color: var(--fg-dim);
-  opacity: 0.5;
-  letter-spacing: 0.15em;
+  top: calc(env(safe-area-inset-top, 0px) + 1.4rem);
+  right: 1.9rem;
+  font-size: 12px;
+  color: var(--fg-low);
   font-variant-numeric: tabular-nums;
   animation: fade-up 0.8s ease both;
 }
 
-/* 오디오 반응 래퍼 — 실제 음량에 따라 미세하게 확대/발광.
-   호흡(breathe)은 내부 오브가 담당하므로 transform이 충돌하지 않는다. */
-.orbWrap {
+/* 결 래퍼 — 중앙 정렬 + 발화 음량 스케일 담당. 호흡은 내부 결이 담당 */
+.veilWrap {
+  position: absolute;
+  left: 50%;
+  top: 15%;
+  transform: translateX(-50%);
+  transition: transform 0.25s ease-out;
+  animation: fade-up 0.8s ease both;
+}
+
+.veil {
+  width: 105px;
+  height: 240px;
+  border-radius: 68px;
+  background: linear-gradient(180deg, rgba(236, 233, 244, 0.26), rgba(185, 176, 214, 0.05));
+  filter: blur(17px);
+  position: relative;
+}
+
+/* H4 연결 중 — 흐릿한 결이 빠른 호흡으로 맺히는 중 */
+.veilConnecting {
+  composes: veil;
+  width: 100px;
+  height: 230px;
+  filter: blur(22px);
+  background: linear-gradient(180deg, rgba(236, 233, 244, 0.16), rgba(185, 176, 214, 0.03));
+  animation: veil-breathe 3.4s ease-in-out infinite;
+}
+
+/* H5 듣는 중 — 결은 고요히 대기 */
+.veilListening {
+  composes: veil;
+  animation: veil-breathe 7s ease-in-out infinite;
+}
+
+/* H6 생각 중 — 호흡이 느려지고 안쪽에 소용돌이 */
+.veilThinking {
+  composes: veil;
+  filter: blur(18px);
+  background: linear-gradient(180deg, rgba(236, 233, 244, 0.2), rgba(185, 176, 214, 0.04));
+  animation: veil-breathe 9s ease-in-out infinite;
+}
+
+/* H7 말하는 중 — 결이 또렷해지며 발화 리듬으로 맥동 (blur 16→10) */
+.veilSpeaking {
+  composes: veil;
+  width: 115px;
+  height: 255px;
+  border-radius: 72px;
+  background: linear-gradient(180deg, rgba(236, 233, 244, 0.38), rgba(185, 176, 214, 0.08));
+  animation: veil-speak 1.6s ease-in-out infinite;
+}
+
+/* H8 일시정지 — 호흡이 멈추고 반투명 */
+.veilPaused {
+  composes: veil;
+  width: 90px;
+  height: 200px;
+  filter: blur(20px);
+  background: linear-gradient(180deg, rgba(220, 216, 230, 0.14), rgba(180, 172, 205, 0.03));
+  opacity: 0.55;
+}
+
+/* H6 소용돌이 — 12s 저속 회전, 결 상단 안쪽 */
+.swirl {
+  position: absolute;
+  left: 50%;
+  top: 34px;
+  width: 70px;
+  height: 70px;
+  margin-left: -35px;
+  animation: swirl-spin 12s linear infinite;
+}
+
+.swirl::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
-  transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
-  will-change: transform;
+  background: conic-gradient(from 0deg, transparent, rgba(220, 216, 230, 0.25), transparent 60%);
+  filter: blur(8px);
 }
 
-/* 램프 코어 발광 — 중심에서 은은하게 빛나는 구. 상태는 강도 변수만 조절 */
-.orb {
-  width: 160px;
-  height: 160px;
+/* H5 — 내 음량이 차오르는 하단 은빛. opacity/scale은 인라인(RMS 구동) */
+.bottomGlow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 190px;
+  transform-origin: 50% 100%;
+  background: radial-gradient(ellipse 95% 100% at 50% 108%, rgba(200, 190, 225, 0.2), transparent 70%);
+  transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+  pointer-events: none;
+}
+
+.particles {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
   border-radius: 50%;
-  --orb-core: 0.3;
-  --orb-border: 0.28;
-  --orb-halo: 0.06;
-  border: 1px solid rgba(200, 168, 130, var(--orb-border));
-  /* 중심은 밝은 크림 톤 — 램프의 발광 코어 */
-  background: radial-gradient(
-    circle at 50% 42%,
-    rgba(232, 210, 178, var(--orb-core)) 0%,
-    rgba(212, 182, 146, calc(var(--orb-core) * 0.55)) 40%,
-    rgba(200, 168, 130, 0.02) 72%,
-    rgba(200, 168, 130, 0) 100%
-  );
-  box-shadow:
-    0 0 70px 16px rgba(200, 168, 130, var(--orb-halo)),
-    inset 0 0 34px rgba(200, 168, 130, 0.1);
-  transition: border-color 1.2s cubic-bezier(0.4, 0, 0.2, 1),
-              background 1.2s cubic-bezier(0.4, 0, 0.2, 1),
-              box-shadow 1.2s cubic-bezier(0.4, 0, 0.2, 1),
-              opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
-  animation: fade-up 0.8s ease 0.15s both;
-}
-
-/* D6: 에이전트 대기 중 — 느린 호흡, 가장 어두운 상태 */
-.orbWaiting {
-  composes: orb;
-  animation: breathe 5s ease-in-out infinite, fade-up 0.8s ease 0.15s both;
-  --orb-core: 0.2;
-  --orb-border: 0.2;
-  --orb-halo: 0.04;
-}
-
-.orbListening {
-  composes: orb;
-  animation: breathe 4s ease-in-out infinite, fade-up 0.8s ease 0.15s both;
-  --orb-core: 0.32;
-  --orb-border: 0.34;
-  --orb-halo: 0.07;
-}
-
-.orbThinking {
-  composes: orb;
-  animation: breathe 2s ease-in-out infinite, fade-up 0.8s ease 0.15s both;
-  --orb-core: 0.26;
-  --orb-border: 0.36;
-  opacity: 0.85;
-}
-
-/* speaking 글로우는 래퍼에서 실제 음량에 따라 동적으로 렌더링 */
-.orbSpeaking {
-  composes: orb;
-  --orb-core: 0.45;
-  --orb-border: 0.48;
+  animation-name: spark-rise;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
 }
 
 .status {
-  font-family: var(--font-sans);
-  margin-top: 2rem;
-  font-size: 0.75rem;
-  font-weight: 300;
-  color: var(--fg-dim);
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 11rem);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 13px;
   letter-spacing: 0.04em;
+  color: #c5bfd6;
   min-height: 1.2em;
-  animation: fade-up 0.8s ease 0.3s both;
   transition: opacity 0.4s ease;
+  animation: fade-up 0.8s ease 0.2s both;
 }
 
-.end {
+.hint {
   position: absolute;
-  bottom: env(safe-area-inset-bottom, 0px);
-  padding-bottom: 3rem;
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 300;
-  color: var(--fg-dim);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 9.5rem);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--fg-low);
+}
+
+/* H5~H7 컨트롤 — 쉬어가기 / 음소거 / 마무리 */
+.controls {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 2.75rem);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  animation: fade-up 0.8s ease 0.35s both;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.controlButton {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid #2b2738;
+  background: rgba(28, 25, 38, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.controlButton:hover {
+  border-color: var(--line-strong);
+}
+
+.controlButton:focus-visible {
+  outline: none;
+  border-color: var(--veil-400);
+}
+
+.controlButtonActive {
+  border-color: rgba(185, 176, 214, 0.5);
+  background: rgba(185, 176, 214, 0.08);
+}
+
+.controlButtonEnd {
+  border-color: var(--line-strong);
+}
+
+.controlLabel {
+  font-size: 10px;
+  color: var(--fg-low);
+}
+
+/* 아이콘 — CSS 셰이프 (그림자 없음 원칙: 깊이는 빛으로만) */
+.iconPause {
+  display: flex;
+  gap: 5px;
+}
+
+.iconPause::before,
+.iconPause::after {
+  content: "";
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--fg-mid);
+}
+
+.iconMute {
+  position: relative;
+  width: 20px;
+  height: 20px;
+}
+
+.iconMute::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 2px solid var(--fg-mid);
+}
+
+.iconMute::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: -2px;
+  width: 2px;
+  height: 24px;
+  background: var(--fg-mid);
+  transform: rotate(45deg);
+}
+
+.iconEnd {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  background: var(--action-quiet);
+}
+
+/* H8 일시정지 화면 */
+.pausedTitle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52%;
+  text-align: center;
+  font-size: 14px;
+  color: var(--fg-mid);
+  animation: fade-up 0.6s ease both;
+}
+
+.pausedSub {
+  position: absolute;
+  left: 2rem;
+  right: 2rem;
+  top: 57%;
+  text-align: center;
+  font-size: 12px;
+  color: var(--fg-low);
+  animation: fade-up 0.6s ease 0.1s both;
+}
+
+.cta {
+  position: absolute;
+  left: 2rem;
+  right: 2rem;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 7rem);
+  height: 58px;
+  border-radius: 999px;
+  background: rgba(185, 176, 214, 0.1);
+  border: 1px solid rgba(185, 176, 214, 0.38);
+  color: #d6cfea;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.cta:hover {
+  background: rgba(185, 176, 214, 0.16);
+}
+
+.cta:focus-visible {
+  outline: none;
+  border-color: rgba(236, 233, 244, 0.7);
+}
+
+.textLink {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 4rem);
+  left: 0;
+  right: 0;
   background: none;
   border: none;
+  font-size: 14px;
+  color: var(--fg-low);
   cursor: pointer;
-  letter-spacing: 0.04em;
-  padding-top: 1rem;
-  padding-left: 2rem;
-  padding-right: 2rem;
   min-height: 44px;
-  transition: color 0.3s ease;
-  animation: fade-up 0.8s ease 0.5s both;
+  transition: color 0.25s ease;
 }
 
-.end:hover {
-  color: var(--fg);
-}
-
-.end:focus-visible {
+.textLink:hover,
+.textLink:focus-visible {
+  color: var(--fg-mid);
   outline: none;
-  color: var(--fg);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }

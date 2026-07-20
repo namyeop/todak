@@ -1,16 +1,21 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500&display=swap');
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap');
 
+/* 잔상(Afterimage) 디자인 시스템 — DESIGN.md 참조 */
 :root {
-  --bg: #111010;
-  --fg: #d4cdc4;
-  --fg-dim: #6b6560;
-  --fg-muted: #4a4540;
-  --warm: #c8a882;
-  --warm-dim: rgba(200, 168, 130, 0.08);
-  --warm-glow: rgba(200, 168, 130, 0.04);
-  --warm-border: rgba(200, 168, 130, 0.12);
-  --font-serif: 'Noto Serif KR', serif;
+  --bg-0: #100e15;      /* 밤의 바닥 */
+  --bg-1: #131118;      /* 기본 배경 */
+  --card: #17141f;      /* 카드 */
+  --surface: #1c1926;   /* 인풋·영역 */
+  --line: #262233;      /* 경계 */
+  --line-strong: #3a3450;
+  --veil-100: #ece9f4;  /* 결의 코어 */
+  --veil-400: #b9b0d6;  /* 토닥의 몸 */
+  --fg: #dcd8e6;        /* text/hi */
+  --fg-mid: #a49dbb;    /* text/mid */
+  --fg-low: #6f6a85;    /* text/low */
+  --action-quiet: #8d84ad;
+  --font-display: 'Gowun Dodum', sans-serif;
   --font-sans: 'Pretendard Variable', Pretendard, -apple-system, sans-serif;
 }
 
@@ -23,8 +28,8 @@ body {
 
 body {
   color: var(--fg);
-  background: var(--bg);
-  font-family: 'Noto Serif KR', serif;
+  background: var(--bg-1);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -35,10 +40,41 @@ body {
   margin: 0;
 }
 
-/* 저점 0.55 — 호흡 리듬은 유지하되 오브가 주기적으로 사라지지 않게 */
-@keyframes breathe {
-  0%, 100% { opacity: 0.55; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.08); }
+button {
+  font-family: inherit;
+}
+
+/* 결 호흡 — 대기 7s / 연결 3.4s / 생각 9s 주기로 클래스에서 duration만 조절 */
+@keyframes veil-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.78; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+
+/* 발화 — 결이 또렷해짐 (blur 16→10) + 맥동 */
+@keyframes veil-speak {
+  0%, 100% { transform: scale(1); opacity: 0.8; filter: blur(16px); }
+  50% { transform: scale(1.04); opacity: 1; filter: blur(10px); }
+}
+
+/* 오류 — 결이 옅게 흔들림 */
+@keyframes veil-flicker {
+  0%, 100% { opacity: 0.55; }
+  14% { opacity: 0.25; }
+  32% { opacity: 0.6; }
+  58% { opacity: 0.3; }
+  80% { opacity: 0.55; }
+}
+
+/* 입자 상승 — 내 발화가 입자가 되어 떠오름 */
+@keyframes spark-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  18% { opacity: 0.9; }
+  100% { transform: translateY(-52px); opacity: 0; }
+}
+
+/* 생각 — 결 안쪽 저속 소용돌이 */
+@keyframes swirl-spin {
+  to { transform: rotate(360deg); }
 }
 
 @keyframes fade-up {
@@ -46,7 +82,6 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes pulse-soft {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(200, 168, 130, 0); }
-  50% { box-shadow: 0 0 60px 20px rgba(200, 168, 130, 0.06); }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; }
 }
