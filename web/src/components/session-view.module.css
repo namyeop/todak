@@ -24,6 +24,14 @@
   animation: fade-up 0.8s ease both;
 }
 
+/* 오디오 반응 래퍼 — 실제 음량에 따라 미세하게 확대/발광.
+   호흡(breathe)은 내부 오브가 담당하므로 transform이 충돌하지 않는다. */
+.orbWrap {
+  border-radius: 50%;
+  transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
+  will-change: transform;
+}
+
 .orb {
   width: 140px;
   height: 140px;
@@ -58,11 +66,11 @@
   box-shadow: 0 0 40px 15px rgba(200, 168, 130, 0.03);
 }
 
+/* speaking 글로우는 래퍼에서 실제 음량에 따라 동적으로 렌더링 */
 .orbSpeaking {
   composes: orb;
   border-color: rgba(200, 168, 130, 0.35);
   background: rgba(200, 168, 130, 0.06);
-  box-shadow: 0 0 80px 30px rgba(200, 168, 130, 0.05);
 }
 
 .status {

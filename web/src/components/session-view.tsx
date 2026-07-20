@@ -5,10 +5,12 @@ import {
   LiveKitRoom,
   RoomAudioRenderer,
   useConnectionState,
+  useLocalParticipant,
   useRoomContext,
+  useTrackVolume,
   useVoiceAssistant,
 } from "@livekit/components-react";
-import { ConnectionState } from "livekit-client";
+import { ConnectionState, type LocalAudioTrack } from "livekit-client";
 import styles from "./session-view.module.css";
 
 interface SessionViewProps {
@@ -38,16 +40,28 @@ function SessionUI({
 }) {
   const room = useRoomContext();
   const connectionState = useConnectionState();
-  const { agent, state: agentState } = useVoiceAssistant();
+  const { agent, state: agentState, audioTrack } = useVoiceAssistant();
+  const { microphoneTrack } = useLocalParticipant();
   const [elapsed, setElapsed] = useState(0);
   const wasConnected = useRef(false);
-  const hadAgent = useRef(false);
   const hasEnded = useRef(false);
   const disconnectReasonRef = useRef<"user" | "timer" | "disconnect">("disconnect");
 
-  // D6: 에이전트 대기 시간 추적
-  const [waitingForAgent, setWaitingForAgent] = useState(true);
+  // 에이전트가 한 번이라도 접속했는지 — 이전 렌더 정보 보존 패턴
+  const [hadAgent, setHadAgent] = useState(false);
+  if (agent && !hadAgent) {
+    setHadAgent(true);
+  }
+
+  // D6: 에이전트 대기 시간 추적 (한 번이라도 접속하면 대기 종료)
+  const waitingForAgent = !agent && !hadAgent;
   const [waitElapsed, setWaitElapsed] = useState(0);
+
+  // 오브 오디오 반응 — speaking엔 에이전트 목소리, listening엔 사용자 목소리
+  const agentVolume = useTrackVolume(audioTrack);
+  const micVolume = useTrackVolume(
+    microphoneTrack?.track as LocalAudioTrack | undefined,
+  );
 
   useEffect(() => {
     if (hasEnded.current) return;
@@ -61,19 +75,14 @@ function SessionUI({
   }, [connectionState, onDisconnect]);
 
   useEffect(() => {
-    if (agent) {
-      hadAgent.current = true;
-      setWaitingForAgent(false);
-      return;
-    }
-    if (!hadAgent.current || hasEnded.current) return;
+    if (agent || !hadAgent || hasEnded.current) return;
 
     hasEnded.current = true;
     const reason = "disconnect";
     disconnectReasonRef.current = reason;
     void room.disconnect();
     onDisconnect(reason);
-  }, [agent, elapsed, onDisconnect, room]);
+  }, [agent, hadAgent, onDisconnect, room]);
 
   useEffect(() => {
     if (connectionState !== ConnectionState.Connected) return;
@@ -112,24 +121,23 @@ function SessionUI({
           ? styles.orbListening
           : styles.orb;
 
-  const thinkingMessages = [
-    "음..",
-    "음 ..",
-    "어..",
-    "으음..",
-  ];
+  // 실제 음량 → 오브 미세 반응 (호흡 리듬을 해치지 않도록 진폭은 작게)
+  const level = waitingForAgent
+    ? 0
+    : agentState === "speaking"
+      ? Math.min(agentVolume, 1)
+      : agentState === "listening"
+        ? Math.min(micVolume, 1)
+        : 0;
+  const orbScale = 1 + level * (agentState === "speaking" ? 0.06 : 0.03);
+  const orbGlow =
+    agentState === "speaking" && !waitingForAgent
+      ? `0 0 ${60 + level * 60}px ${20 + level * 25}px rgba(200, 168, 130, ${
+          0.05 + level * 0.09
+        })`
+      : undefined;
 
-  const [thinkingMsg, setThinkingMsg] = useState("");
-
-  useEffect(() => {
-    if (agentState === "thinking") {
-      setThinkingMsg(
-        thinkingMessages[Math.floor(Math.random() * thinkingMessages.length)]
-      );
-    }
-  }, [agentState]);
-
-  // D5: 오브 상태를 aria-live로 알려줌
+  // 화면 텍스트는 시스템 상태만 — 대화 상태는 오브의 움직임으로 표현
   const statusText = (() => {
     if (waitingForAgent) {
       return waitElapsed >= 10 ? "조금만 기다려주세요" : "준비하고 있어요...";
@@ -137,9 +145,16 @@ function SessionUI({
     if (connectionState === ConnectionState.Connecting) return "연결 중";
     if (connectionState === ConnectionState.Reconnecting) return "다시 연결하는 중";
     if (agentState === "listening") return "듣고 있어요";
-    if (agentState === "thinking") return thinkingMsg;
-    if (agentState === "speaking") return "";
     return "";
+  })();
+
+  // D5: 스크린리더에는 대화 상태를 계속 전달
+  const orbAriaLabel = (() => {
+    if (waitingForAgent) return statusText;
+    if (agentState === "listening") return "듣고 있어요";
+    if (agentState === "thinking") return "생각하고 있어요";
+    if (agentState === "speaking") return "말하고 있어요";
+    return statusText || "대화 중";
   })();
 
   return (
@@ -148,11 +163,14 @@ function SessionUI({
 
       {/* D5: aria-live로 오브 상태 변경 스크린리더에 전달 */}
       <div
-        className={orbClass}
+        className={styles.orbWrap}
+        style={{ transform: `scale(${orbScale})`, boxShadow: orbGlow }}
         role="status"
         aria-live="polite"
-        aria-label={statusText || "대화 중"}
-      />
+        aria-label={orbAriaLabel}
+      >
+        <div className={orbClass} aria-hidden="true" />
+      </div>
 
       <p className={styles.status}>{statusText}</p>
 

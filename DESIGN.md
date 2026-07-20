@@ -92,9 +92,10 @@
   - breath: 3000~5000ms (오브 호흡 — 에이전트 상태에 따라 가변)
 - **에이전트 상태별 오브 모션:**
   - idle: 정적, 미약한 border
-  - listening: breathe 4s — 느린 호흡
-  - thinking: breathe 2s — 빠른 호흡, opacity 0.7
-  - speaking: 정적이지만 border-color 강화 + box-shadow glow
+  - listening: breathe 4s — 느린 호흡 + 사용자 음량에 따른 미세 반응 (scale ≤1.03)
+  - thinking: breathe 2s — 빠른 호흡, opacity 0.7 (화면 텍스트 없음 — 오브 리듬으로만 표현)
+  - speaking: border-color 강화 + 에이전트 실제 음량에 따른 scale(≤1.06)/glow 반응, 250ms ease-out
+  - 오디오 반응 규칙: 진폭은 breathe scale 범위(1.06~1.08)를 넘지 않게, 전환은 250ms 이상으로 부드럽게 — 빠른 움직임 금지 원칙 유지
 - **규칙:** 200ms 이하의 애니메이션은 호버/탭 피드백에만. 콘텐츠 애니메이션은 최소 400ms.
 
 ## Decisions Log
@@ -106,3 +107,5 @@
 | 2026-03-21 | Amber/gold accent over blue | Warm lamp light metaphor. Blue is default in sleep apps — amber differentiates. |
 | 2026-03-21 | Single orb as visual identity | No illustrations, no nature photos, no icon grids. One abstract breathing shape. Maximum minimalism. |
 | 2026-03-21 | Spacious density | Sleep context = fewer elements, more breathing room. Constraint worship: if you can only show 3 things, show 3. |
+| 2026-07-20 | Audio-reactive orb | 오브가 실제 음량(speaking=에이전트 TTS, listening=사용자 마이크)에 미세 반응. 음성이 흐르고 있음을 화면이 증명 — 보이스 퍼스트 정체성 강화. 사용자 승인. |
+| 2026-07-20 | Thinking 텍스트 필러 제거 | "음..", "어.." 화면 텍스트가 채팅 앱 인상을 줌. thinking은 오브 호흡(2s)으로만 표현, 화면 텍스트는 시스템 상태만. 사용자 승인. |
